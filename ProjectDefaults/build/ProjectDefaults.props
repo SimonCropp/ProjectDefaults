@@ -34,6 +34,18 @@
     <IsPackageProject>false</IsPackageProject>
   </PropertyGroup>
 
+  <!--
+  For the speed of test suites, which run in parallel, allocate a lot and end soon. The default GC keeps
+  most of the cores waiting, and PGO keeps the code in slow instrumented versions for much of the run.
+  To opt out, set either property in the project or in Directory.Build.props.
+  Benchmarks have to measure with the default settings.
+  -->
+  <PropertyGroup
+    Condition="($(MSBuildProjectName.EndsWith('Tests')) Or '$(TestingPlatformDotnetTestSupport)' == 'true') And !$(MSBuildProjectName.Contains('Benchmark'))">
+    <ServerGarbageCollection Condition="'$(ServerGarbageCollection)' == ''">true</ServerGarbageCollection>
+    <TieredPGO Condition="'$(TieredPGO)' == ''">false</TieredPGO>
+  </PropertyGroup>
+
   <PropertyGroup
     Condition="$(IsPackageProject) == true And $(Configuration) == 'Release'">
     <PackageOutputPath>$(RepoDir)nugets</PackageOutputPath>
